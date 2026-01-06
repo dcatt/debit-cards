@@ -1,0 +1,65 @@
+html {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--forge-theme-surface-dim);
+}
+
+:root,
+html {
+    --forge-theme-primary: var(--forge-theme-success);
+}
+
+forge-dialog:not([fullscreen]) forge-scaffold {
+    --forge-scaffold-width: 400px;
+}
+
+forge-dialog forge-scaffold {
+    height: auto;
+}
+
+forge-dialog forge-scaffold h2 {
+    margin: 0;
+}
+
+.advanced-search-container {
+    display: none;
+    margin-top: 16px;
+}
+
+.advanced-search-container.visible {
+    display: block;
+}
+
+forge-app-bar {
+    --forge-app-bar-background: black;
+    --forge-app-bar-foreground: var(--forge-theme-text-high-inverse);
+}
+
+/* Uniform text field layout - two columns: labels and inputs */
+.inmate-form-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: center;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.form-label {
+    text-align: right;
+    white-space: nowrap;
+    padding-right: 16px;
+}
+
+.inmate-form-container forge-text-field {
+    width: 100%;
+}
+
+.inmate-form-container forge-text-field input {
+    width: 100%;
+}
