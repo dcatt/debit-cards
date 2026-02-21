@@ -1,459 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <!-- Tyler Forge CSS and JavaScript -->
-    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/libs/@tylertech/forge@3.13.1/forge.css" />
-    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <!-- Forge components and icon CDN support -->
-    <script type="module" src="https://cdn.forge.tylertech.com/v1/libs/@tylertech/forge@3.13.1/index.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Transfer Request Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
-    <forge-scaffold class="scaffold-example" viewport>
-        <div slot="header">
-            <forge-app-bar title-text="Enterprise Corrections" theme-mode="scoped">
-                <forge-app-bar-menu-button slot="start"></forge-app-bar-menu-button>
-                <forge-icon slot="logo" external external-type="custom" name="tyler_talking_t_logo"></forge-icon>
-                <forge-app-bar-help-button slot="end"></forge-app-bar-help-button>
-                <forge-app-bar-notification-button slot="end"></forge-app-bar-notification-button>
-                <forge-app-bar-app-launcher-button slot="end" allow-more="true"></forge-app-bar-app-launcher-button>
-                <forge-app-bar-profile-button slot="end" avatar-text="First Last" full-name="First Last"
-                    email="first.last@tylertech.com"></forge-app-bar-profile-button>
-            </forge-app-bar>
+  <main class="layout">
+    <header>
+      <h1>Inventory Transfer Request Prototype</h1>
+      <p>Create, approve, fulfill, and complete inter-warehouse transfer requests.</p>
+    </header>
+
+    <section class="card" aria-labelledby="new-request-title">
+      <h2 id="new-request-title">1) Submit Transfer Request</h2>
+      <form id="request-form" class="grid-form">
+        <label>Requesting warehouse
+          <select id="requesting-warehouse" required>
+            <option value="">Select warehouse</option>
+          </select>
+        </label>
+        <label>Fulfilling warehouse
+          <select id="fulfilling-warehouse" required>
+            <option value="">Select warehouse</option>
+          </select>
+        </label>
+        <label>Requested by
+          <input id="requested-by" type="text" placeholder="Jane Smith" required />
+        </label>
+        <label>Need-by date
+          <input id="need-by" type="date" required />
+        </label>
+        <label class="span-2">Reason
+          <input id="reason" type="text" placeholder="Restock hygiene kits" required />
+        </label>
+
+        <div class="line-item-builder span-2">
+          <h3>Add Product</h3>
+          <label>Product
+            <select id="product-select">
+              <option value="">Select product</option>
+            </select>
+          </label>
+          <label>Quantity
+            <input id="product-qty" type="number" min="1" value="1" />
+          </label>
+          <button type="button" id="add-line-item">Add item</button>
         </div>
-        <div slot="body-header">
-            <forge-toolbar>
-                <div slot="start">
-                    <p class="forge-typography--subheading3">Inmates</p>
-                </div>
-                
-            </forge-toolbar>
+
+        <div class="span-2">
+          <h3>Requested items</h3>
+          <table>
+            <thead><tr><th>Product</th><th>Qty</th><th></th></tr></thead>
+            <tbody id="request-items-body"></tbody>
+          </table>
         </div>
-        <forge-drawer slot="body-left">
-            <aside>
-                <forge-list navlist>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="home"></forge-icon>
-                        <a href="javascript: void(0)">Home</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="extended" slot="start" name="police_badge"></forge-icon>
-                        <a href="javascript: void(0)">Jails</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="extended" slot="start" name="warehouse"></forge-icon>
-                        <a href="javascript: void(0)">Warehouses</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="inventory"></forge-icon>
-                        <a href="javascript: void(0)">Order / Receive Inventory</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="menu"></forge-icon>
-                        <a href="javascript: void(0)">Menu</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="shopping_cart"></forge-icon>
-                        <a href="javascript: void(0)">Open Orders</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start"
-                            name="assignment_return"></forge-icon>
-                        <a href="javascript: void(0)">Returns</a>
-                    </forge-list-item>
-                    <forge-list-item selected>
-                        <forge-icon external external-type="standard" slot="start" name="people"></forge-icon>
-                        <a href="javascript: void(0)">Inmates</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="campaign"></forge-icon>
-                        <a href="javascript: void(0)">Broadcasts</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="account_balance"></forge-icon>
-                        <a href="javascript: void(0)">Trust Accounts</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="assessment"></forge-icon>
-                        <a href="javascript: void(0)">Reports</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="videocam"></forge-icon>
-                        <a href="javascript: void(0)">Video Visits</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="devices"></forge-icon>
-                        <a href="javascript: void(0)">Kiosks and devices</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="dock"></forge-icon>
-                        <a href="javascript: void(0)">Docking Stations</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="voicemail"></forge-icon>
-                        <a href="javascript: void(0)">Voicemail</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="link"></forge-icon>
-                        <a href="javascript: void(0)">Links</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="flag"></forge-icon>
-                        <a href="javascript: void(0)">Billboard</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="article"></forge-icon>
-                        <a href="javascript: void(0)">News</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="update"></forge-icon>
-                        <a href="javascript: void(0)">Update Notes</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start"
-                            name="confirmation_number"></forge-icon>
-                        <a href="javascript: void(0)">Ticket System</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="description"></forge-icon>
-                        <a href="javascript: void(0)">Forms</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="translate"></forge-icon>
-                        <a href="javascript: void(0)">Language Packs</a>
-                    </forge-list-item>
-                    <forge-list-item>
-                        <forge-icon external external-type="standard" slot="start" name="build"></forge-icon>
-                        <a href="javascript: void(0)">Tools</a>
-                    </forge-list-item>
-                </forge-list>
-            </aside>
-        </forge-drawer>
-        <div slot="body">
-            <forge-scaffold>
-                <div slot="body">
-                    <forge-card raised style="padding: 24px; margin: 0 auto; max-width: 1600px;">
-                        <!-- Action Buttons Row -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="menu" slot="start"></forge-icon>
-                                Jail
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="arrow_back" slot="start"></forge-icon>
-                                Back to All Inmates
-                            </forge-button>
-                        </div>
-                        
-                        <!-- Page Context -->
-                        <p class="forge-typography--heading1" style="margin: 0 0 16px 0;">
-                            View / Edit Inmates - Angelina County, TX
-                        </p>
-                        
-                        <!-- Divider -->
-                        <forge-divider style="margin: 0 0 24px 0;"></forge-divider>
-                        
-                        <!-- Inmate Name and ID -->
-                        <div style="margin-bottom: 24px;">
-                            <p class="forge-typography--heading6" style="margin: 0 0 8px 0;">
-                                DOUGLAS WAYNE ANDREWS (56832)
-                            </p>
-                        </div>
-                        
-                        <!-- Financial Information Table -->
-                        <forge-table id="financial-table"></forge-table>
-                        
-                        <!-- Tab Bar -->
-                        <forge-tab-bar active-tab="0" clustered style="margin-top: 24px;">
-                            <forge-tab selected>General</forge-tab>
-                            <forge-tab>Restrictions</forge-tab>
-                            <forge-tab>Transactions</forge-tab>
-                            <forge-tab>Fees</forge-tab>
-                            <forge-tab>History</forge-tab>
-                            <forge-tab>Notes</forge-tab>
-                        </forge-tab-bar>
-                        
-                        <!-- Action Buttons Row -->
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px;">
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="add" slot="start"></forge-icon>
-                                New
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="save" slot="start"></forge-icon>
-                                Save
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="cancel" slot="start"></forge-icon>
-                                Cancel
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="extended" name="export" slot="start"></forge-icon>
-                                Release
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="extended" name="cart" slot="start"></forge-icon>
-                                Manual Order
-                            </forge-button>
-                            <forge-button variant="filled" id="debit-card-button">
-                                <forge-icon external external-type="standard" name="payment" slot="start" id="debit-card-icon"></forge-icon>
-                                <forge-circular-progress indeterminate id="debit-card-button-progress" style="display: none; --forge-circular-progress-size: 20px; --forge-circular-progress-indicator-color: currentColor; --forge-circular-progress-track-color: transparent;" slot="start"></forge-circular-progress>
-                                <span id="debit-card-button-text">Debit Card</span>
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="delete" slot="start"></forge-icon>
-                                Delete
-                            </forge-button>
-                            <forge-button variant="filled">
-                                <forge-icon external external-type="standard" name="receipt" slot="start"></forge-icon>
-                                Generate Bill
-                            </forge-button>
-                        </div>
-                        
-                        <!-- Inmate Information Form -->
-                        <div style="margin-top: 32px;">
-                            <div style="display: flex; align-items: center; margin-bottom: 24px;">
-                                <h2 class="forge-typography--heading3" style="margin: 0; flex: 1;">Inmate Information</h2>
-                            </div>
-                            <forge-divider style="margin-bottom: 24px;"></forge-divider>
-                            
-                            <div class="inmate-form-container">
-                                <!-- Personal Information -->
-                                <label class="form-label">First Name:</label>
-                                <forge-text-field>
-                                    <input type="text" value="DOUGLAS" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Middle Name:</label>
-                                <forge-text-field>
-                                    <input type="text" value="WAYNE" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Last Name:</label>
-                                <forge-text-field>
-                                    <input type="text" value="ANDREWS" />
-                                </forge-text-field>
-                                
-                                <!-- Address Information -->
-                                <label class="form-label">Address 1:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Address 2:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">City:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">State:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Zip:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">County:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <!-- Contact and Identification -->
-                                <label class="form-label">Phone:</label>
-                                <forge-text-field>
-                                    <input type="tel" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Driver's License State:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Driver's License #:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">E-mail:</label>
-                                <forge-text-field>
-                                    <input type="email" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Inmate ID:</label>
-                                <forge-text-field>
-                                    <input type="text" value="56832" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Inmate ID 2:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                                
-                                <label class="form-label">Inmate Booking #:</label>
-                                <forge-text-field>
-                                    <input type="text" />
-                                </forge-text-field>
-                            </div>
-                        </div>
-                    </forge-card>
-                </div>
-            </forge-scaffold>
 
+        <button type="submit" class="primary span-2">Submit transfer request</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="requests-title">
+      <h2 id="requests-title">Transfer Requests</h2>
+      <p class="hint">Workflow: Submitted → Approved/Rejected → Picking → Shipped → Received → Complete</p>
+      <div id="requests-container" class="request-list"></div>
+    </section>
+  </main>
+
+  <template id="request-template">
+    <article class="request-card">
+      <header class="request-head">
+        <div>
+          <h3 class="request-id"></h3>
+          <p class="route"></p>
         </div>
-    </forge-scaffold>
+        <span class="status-badge"></span>
+      </header>
 
-    <!-- Debit Card Dialog -->
-    <forge-dialog persistent id="debit-card-dialog" label="Processing Debit Card" description="Please wait while we process your request">
-        <forge-scaffold>
-            <div slot="body" style="display: flex; flex-direction: column; padding: 12px 24px;">
-                <p class="forge-typography--heading4" style="margin-top: 16px; color: var(--forge-theme-text-high); margin-bottom: 0;">Creating debit card...</p>
-                <forge-linear-progress determinate id="debit-card-progress" style="margin: 16px 0; width: 100%; --forge-linear-progress-indicator-color: var(--forge-theme-success); --forge-linear-progress-track-color: var(--forge-theme-success-container-low);"></forge-linear-progress>
-                <p class="forge-typography--body1" style="margin-top: 0px; color: var(--forge-theme-text-medium);">Do not refresh this page, this may take 1-2 minutes if network connectivity is poor.</p>
-            </div>
-        </forge-scaffold>
-    </forge-dialog>
+      <p class="meta"></p>
+      <p class="reason"></p>
 
-    <!-- Toast Notification -->
-    <forge-toast id="debit-card-toast" duration="5000" placement="bottom">Debit card created successfully</forge-toast>
+      <h4>Requested Items</h4>
+      <ul class="items"></ul>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const table = document.getElementById('financial-table');
-            if (table) {
-                table.data = [
-                    {
-                        balance: '$104.83',
-                        spendable: '$104.83',
-                        savingsBalance: '$0.00',
-                        medical: '$0.00',
-                        openFees: '$0.00',
-                        openBondingFees: '$0.00',
-                        upcomingFees: '$0.00'
-                    }
-                ];
-                table.columnConfigurations = [
-                    { 
-                        property: 'balance', 
-                        header: 'Balance',
-                        align: 'left'
-                    },
-                    { 
-                        property: 'spendable', 
-                        header: 'Spendable',
-                        align: 'left'
-                    },
-                    { 
-                        property: 'savingsBalance', 
-                        header: 'Savings Balance',
-                        align: 'left'
-                    },
-                    { 
-                        property: 'medical', 
-                        header: 'Medical',
-                        align: 'left'
-                    },
-                    { 
-                        property: 'openFees', 
-                        header: 'Open Fees',
-                        align: 'left'
-                    },
-                    { 
-                        property: 'openBondingFees', 
-                        header: 'Open Bonding Fees',
-                        align: 'left'
-                    },
-                    { 
-                        property: 'upcomingFees', 
-                        header: 'Upcoming Fees',
-                        align: 'left'
-                    }
-                ];
-            }
-        });
+      <section class="approval-block hidden">
+        <h4>2) Approval Decision</h4>
+        <label>Approval note
+          <input class="approval-note" type="text" placeholder="Approved for weekly replenishment" />
+        </label>
+        <div class="actions">
+          <button class="approve">Approve</button>
+          <button class="reject">Reject</button>
+        </div>
+      </section>
 
-        // Debit Card button click handler
-        // Debit Card button click handler
-        const debitCardButton = document.getElementById('debit-card-button');
-        const debitCardDialog = document.getElementById('debit-card-dialog');
-        const debitCardProgress = document.getElementById('debit-card-progress');
-        const debitCardIcon = document.getElementById('debit-card-icon');
-        const debitCardButtonProgress = document.getElementById('debit-card-button-progress');
-        const debitCardButtonText = document.getElementById('debit-card-button-text');
-        const debitCardToast = document.getElementById('debit-card-toast');
-        
-        if (debitCardButton) {
-            debitCardButton.addEventListener('click', function() {
-                // Disable the button
-                debitCardButton.disabled = true;
-                
-                // Hide the icon and show the circular progress if elements exist
-                if (debitCardIcon) {
-                    debitCardIcon.style.display = 'none';
-                }
-                if (debitCardButtonProgress) {
-                    debitCardButtonProgress.style.display = 'block';
-                }
-                
-                // Reset dialog progress to 0 and open dialog
-                if (debitCardProgress) {
-                    debitCardProgress.progress = 0;
-                }
-                if (debitCardDialog) {
-                    debitCardDialog.open = true;
-                }
-                
-                // Animate progress from 0 to 1 over 60 seconds (1 minute)
-                const duration = 30000; // 60 seconds in milliseconds
-                const startTime = Date.now();
-                const startProgress = 0;
-                const endProgress = 1;
-                
-                function updateProgress() {
-                    const elapsed = Date.now() - startTime;
-                    const progress = Math.min((elapsed / duration) * (endProgress - startProgress) + startProgress, endProgress);
-                    
-                    if (debitCardProgress) {
-                        debitCardProgress.progress = progress;
-                    }
-                    
-                    if (progress < endProgress) {
-                        requestAnimationFrame(updateProgress);
-                    } else {
-                        // When progress is complete, close dialog, show toast, and restore button
-                        if (debitCardDialog) {
-                            debitCardDialog.open = false;
-                        }
-                        if (debitCardToast) {
-                            debitCardToast.open = true;
-                        }
-                        debitCardButton.disabled = false;
-                        if (debitCardIcon) {
-                            debitCardIcon.style.display = '';
-                        }
-                        if (debitCardButtonProgress) {
-                            debitCardButtonProgress.style.display = 'none';
-                        }
-                    }
-                }
-                
-                // Start the animation
-                requestAnimationFrame(updateProgress);
-            });
-        }
-    </script>
+      <section class="picking-block hidden">
+        <h4>3) Pick Requested Products</h4>
+        <p class="hint">Fulfilling warehouse selects source inventory locations for each product.</p>
+        <div class="pick-lines"></div>
+        <div class="actions">
+          <button class="save-picks">Save picks & mark picked</button>
+        </div>
+      </section>
 
+      <section class="shipping-block hidden">
+        <h4>4) Ship Products</h4>
+        <label>Shipment tracking / reference
+          <input class="tracking" type="text" placeholder="TRK-102992" />
+        </label>
+        <div class="actions">
+          <button class="ship">Mark shipped</button>
+        </div>
+      </section>
+
+      <section class="receiving-block hidden">
+        <h4>5) Receive Products</h4>
+        <p class="hint">Requesting warehouse selects destination inventory locations for received product.</p>
+        <div class="receive-lines"></div>
+        <div class="actions">
+          <button class="receive">Mark received</button>
+        </div>
+      </section>
+
+      <section class="complete-block hidden">
+        <h4>6) Complete Request</h4>
+        <div class="actions">
+          <button class="complete">Mark complete</button>
+        </div>
+      </section>
+
+      <p class="decision-note"></p>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
 </body>
-
 </html>
